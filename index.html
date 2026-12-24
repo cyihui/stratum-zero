@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>第零层：云海日晷 — Stratum Zero</title>
+  <style>
+    :root {
+      --alabaster: #f4f8fc;
+      --mist: #dce6f1;
+      --titanium: #8d9cad;
+      --titanium-dark: #3b4859;
+      --ink: #132131;
+      --ink-soft: #435568;
+      --azure-top: #4d9be6;
+      --azure-mid: #92c8f5;
+      --azure-low: #e8f3ff;
+      --gold: #ffb84d;
+      --gold-deep: #d98718;
+      --cyan: #38e8ff;
+      --cyan-deep: #188fb2;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #ebf3fc;
+      color: var(--ink);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+      touch-action: none;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(255, 246, 214, 0.85) 0%, rgba(255, 226, 154, 0.22) 34%, transparent 62%),
+        linear-gradient(180deg, #4b99e4 0%, #8bc4f4 36%, #dcecf9 74%, #f4f8fc 100%);
+      transition: opacity 0.42s ease;
+    }
+    #loading.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .clouds-bg {
+      position: absolute;
+      inset: auto 0 0 0;
+      width: 100%;
+      height: min(34vh, 250px);
+      pointer-events: none;
+    }
+    .sunbeam-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+    .pulse-ring {
+      position: absolute;
+      width: min(76vmin, 620px);
+      height: min(76vmin, 620px);
+      border-radius: 50%;
+      border: 1.5px solid rgba(56, 232, 255, 0.34);
+      box-shadow: 0 0 28px rgba(56, 232, 255, 0.14);
+      pointer-events: none;
+      animation: resonance 7.5s ease-out infinite;
+    }
+    .pulse-ring.r2 {
+      animation-delay: -3.75s;
+      border-color: rgba(255, 184, 77, 0.28);
+    }
+    @keyframes resonance {
+      0% { transform: scale(0.55); opacity: 0; }
+      18% { opacity: 0.55; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .cover-card {
+      position: relative;
+      width: min(92vw, 540px);
+      background: rgba(248, 251, 255, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(141, 156, 173, 0.45);
+      border-top: 2px solid rgba(255, 255, 255, 0.92);
+      border-radius: 10px;
+      padding: clamp(18px, 3vh, 28px) clamp(20px, 4vw, 32px);
+      text-align: center;
+      box-shadow:
+        0 24px 64px rgba(24, 52, 86, 0.16),
+        0 2px 10px rgba(24, 52, 86, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .scene-frame {
+      position: relative;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid rgba(141, 156, 173, 0.42);
+      background: linear-gradient(180deg, #4b99e4 0%, #96cbf6 52%, #e8f3ff 84%, #f7faff 100%);
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .scene-frame svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .ring-outer {
+      transform-origin: 240px 84px;
+      animation: spin-cw 36s linear infinite;
+    }
+    .ring-mid {
+      transform-origin: 240px 84px;
+      animation: spin-ccw 24s linear infinite;
+    }
+    .ring-inner {
+      transform-origin: 240px 84px;
+      animation: spin-cw 18s linear infinite;
+    }
+    .sky-tram {
+      animation: glide-tram 9s ease-in-out infinite alternate;
+    }
+    @keyframes spin-cw {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes glide-tram {
+      0% { transform: translateX(-22px); }
+      100% { transform: translateX(26px); }
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(232, 243, 255, 0.85);
+      border: 1px solid rgba(77, 155, 230, 0.32);
+      color: var(--cyan-deep);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .kicker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(255, 184, 77, 0.9);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4.4vw, 34px);
+      line-height: 1.22;
+      color: var(--ink);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 6px 0 18px;
+      font-size: 12px;
+      color: var(--ink-soft);
+      letter-spacing: 0.18em;
+      font-weight: 600;
+    }
+    .bar-track {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      background: rgba(206, 219, 234, 0.72);
+      border: 1px solid rgba(141, 156, 173, 0.55);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 1px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38e8ff 0%, #64b8f5 46%, #ffb84d 100%);
+      box-shadow: 0 0 12px rgba(255, 184, 77, 0.55);
+      transition: width 0.2s ease-out;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--titanium-dark);
+    }
+    #percent {
+      font-variant-numeric: tabular-nums;
+      background: rgba(19, 33, 49, 0.08);
+      border: 1px solid rgba(59, 72, 89, 0.22);
+      border-radius: 999px;
+      padding: 1px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tips {
+      margin: 16px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid rgba(141, 156, 173, 0.28);
+      font-size: 12px;
+      line-height: 1.6;
+      color: #556679;
+      letter-spacing: 0.04em;
+    }
+    #retry-btn {
+      margin-top: 14px;
+      border: 1px solid var(--ink);
+      border-radius: 4px;
+      padding: 9px 24px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    #retry-btn:hover {
+      background: #1d5d84;
+      border-color: #1d5d84;
+    }
+    @media (max-height: 540px) {
+      .cover-card {
+        width: min(92vw, 560px);
+        padding: 12px 22px;
+      }
+      .scene-frame {
+        width: min(100%, 340px);
+        margin: 0 auto 10px;
+      }
+      h1 { font-size: 24px; }
+      .subtitle { margin: 4px 0 10px; }
+      .tips { margin-top: 10px; padding-top: 8px; }
+    }
+  </style>
+  <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+  <canvas id="canvas" tabindex="0" aria-label="第零层：云海日晷游戏画布"></canvas>
+
+  <div id="loading" role="status" aria-live="polite">
+    <svg class="sunbeam-bg" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="860,0 1060,0 640,900 490,900" fill="#ffffff" opacity="0.18"/>
+      <polygon points="1110,0 1240,0 860,900 760,900" fill="#ffe8b0" opacity="0.16"/>
+      <polygon points="480,0 560,0 260,900 180,900" fill="#ffffff" opacity="0.12"/>
+    </svg>
+
+    <div class="pulse-ring" aria-hidden="true"></div>
+    <div class="pulse-ring r2" aria-hidden="true"></div>
+
+    <svg class="clouds-bg" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 112 Q240 46 520 96 T1040 82 T1440 104 L1440 260 L0 260 Z" fill="#ffffff" opacity="0.58"/>
+      <path d="M0 156 Q310 104 660 148 T1220 132 T1440 152 L1440 260 L0 260 Z" fill="#f5f9fe" opacity="0.86"/>
+    </svg>
+
+    <div class="cover-card">
+      <div class="scene-frame" aria-hidden="true">
+        <svg viewBox="0 0 480 198" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="cGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe7a6"/>
+              <stop offset="50%" stop-color="#ffb84d"/>
+              <stop offset="100%" stop-color="#df8818"/>
+            </linearGradient>
+            <radialGradient id="cHalo" cx="50%" cy="44%" r="44%">
+              <stop offset="0%" stop-color="#fff8e0" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#ffd585" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#ffd585" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="cArchL" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="72%" stop-color="#eef4fa"/>
+              <stop offset="100%" stop-color="#cad7e4"/>
+            </linearGradient>
+            <linearGradient id="cArchR" x1="1" y1="0" x2="0" y2="0">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="72%" stop-color="#eef4fa"/>
+              <stop offset="100%" stop-color="#cad7e4"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Sunlit Halo & Beams -->
+          <circle cx="240" cy="84" r="108" fill="url(#cHalo)"/>
+          <polygon points="274,0 334,0 226,198 184,198" fill="#ffffff" opacity="0.20"/>
+          <polygon points="348,0 388,0 286,198 258,198" fill="#fff0c0" opacity="0.16"/>
+
+          <!-- Distant Megastructure Spires -->
+          <g fill="#e4effa" opacity="0.78">
+            <rect x="78" y="64" width="14" height="94"/>
+            <rect x="97" y="84" width="9" height="74"/>
+            <rect x="374" y="80" width="9" height="78"/>
+            <rect x="388" y="58" width="15" height="100"/>
+          </g>
+
+          <!-- Sky-Tram Rail & Gliding Tram -->
+          <line x1="36" y1="126" x2="444" y2="126" stroke="#ffffff" stroke-width="1.2" opacity="0.65"/>
+          <g class="sky-tram">
+            <rect x="128" y="122" width="26" height="4.5" rx="2.2" fill="#ffffff"/>
+            <rect x="132" y="123.5" width="18" height="1.5" rx="0.7" fill="#38e8ff"/>
+          </g>
+
+          <!-- Helios Zenith Concentric Sundial Rings -->
+          <g fill="none" stroke-linecap="round">
+            <g class="ring-outer">
+              <circle cx="240" cy="84" r="52" stroke="#ffffff" stroke-width="3.2" opacity="0.9"/>
+              <circle cx="240" cy="84" r="52" stroke="url(#cGold)" stroke-width="3.2" stroke-dasharray="84 26 56 30"/>
+            </g>
+            <g class="ring-mid">
+              <circle cx="240" cy="84" r="39" stroke="#4a5c70" stroke-width="2" opacity="0.52"/>
+              <circle cx="240" cy="84" r="39" stroke="#38e8ff" stroke-width="2.2" stroke-dasharray="60 26 42 26"/>
+            </g>
+            <g class="ring-inner">
+              <circle cx="240" cy="84" r="24" stroke="url(#cGold)" stroke-width="3" stroke-dasharray="50 18 32 18"/>
+            </g>
+          </g>
+          <circle cx="240" cy="84" r="9.5" fill="#fffdf6"/>
+          <circle cx="240" cy="84" r="5.5" fill="url(#cGold)"/>
+
+          <!-- Cloud Sea -->
+          <path d="M0 152 Q84 134 168 148 T340 142 T480 150 L480 198 L0 198 Z" fill="#ffffff" opacity="0.76"/>
+          <path d="M0 166 Q110 152 220 164 T480 160 L480 198 L0 198 Z" fill="#f4f8fd"/>
+
+          <!-- Pure White Colonnade Ribs -->
+          <polygon points="0,0 52,0 92,198 0,198" fill="url(#cArchL)"/>
+          <polygon points="60,0 78,0 120,198 104,198" fill="url(#cArchL)" opacity="0.88"/>
+          <polygon points="480,0 428,0 388,198 480,198" fill="url(#cArchR)"/>
+          <polygon points="420,0 402,0 360,198 376,198" fill="url(#cArchR)" opacity="0.88"/>
+
+          <!-- Floating Sky-Bridge & Solar Light Rail -->
+          <polygon points="168,198 214,140 266,140 312,198" fill="#f9fcff" stroke="#8d9cad" stroke-width="1.4"/>
+          <polygon points="235,198 238.5,140 241.5,140 245,198" fill="url(#cGold)"/>
+          <line x1="240" y1="94" x2="240" y2="140" stroke="url(#cGold)" stroke-width="1.8" opacity="0.9"/>
+          <line x1="186" y1="176" x2="294" y2="176" stroke="#38e8ff" stroke-width="1.6" opacity="0.85"/>
+          <line x1="200" y1="158" x2="280" y2="158" stroke="#38e8ff" stroke-width="1.2" opacity="0.65"/>
+        </svg>
+      </div>
+
+      <div class="kicker">
+        <span class="kicker-dot" aria-hidden="true"></span>
+        AETHER-0 · HELIOS CANOPY · v2.1
+      </div>
+      <h1>第零层 · 云海日晷</h1>
+      <p class="subtitle">STRATUM ZERO · 第一人称未来巨构探索与空间解谜</p>
+
+      <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
+        <div class="bar-fill" id="bar-fill"></div>
+      </div>
+      <div class="status-row">
+        <span id="message">正在接入苍穹零层巡检通道…</span>
+        <span id="percent">0%</span>
+      </div>
+
+      <button id="retry-btn" hidden onclick="location.reload()">重新校准连接</button>
+      <p class="tips">WASD 漫游 · 鼠标环视 · E / 左键 校准机关 · Q / 右键 谐振脉冲</p>
+      <noscript><p class="tips">请在浏览器中启用 JavaScript 以进入苍穹零层。</p></noscript>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+  <script>
+    const loading = document.getElementById('loading');
+    const barFill = document.getElementById('bar-fill');
+    const barTrack = document.getElementById('progressbar');
+    const message = document.getElementById('message');
+    const percent = document.getElementById('percent');
+    const retryBtn = document.getElementById('retry-btn');
+
+    function stageText(pct) {
+      if (pct < 28) return '正在展开平流层无尽云海…';
+      if (pct < 62) return '正在构筑纯白遮阳拱廊与巨构光井…';
+      if (pct < 92) return '正在校准太阳棱镜塔与浮空廊桥…';
+      return '苍穹日晷已进入谐振状态，即将步入零层…';
+    }
+
+    function failed(error) {
+      console.error(error);
+      percent.textContent = '提示';
+      message.textContent = location.protocol === 'file:'
+        ? '请通过本地或线上 HTTP 服务打开游戏。'
+        : '加载未完成，请检查网络并确认浏览器支持 WebGL 2。';
+      retryBtn.hidden = false;
+    }
+
+    (async () => {
+      if (new URLSearchParams(location.search).get('preview_cover') === '1') {
+        barFill.style.width = '64%';
+        barTrack.setAttribute('aria-valuenow', '64');
+        percent.textContent = '64%';
+        message.textContent = stageText(64);
+        return;
+      }
+      const missing = Engine.getMissingFeatures({ threads: false });
+      if (missing.length) throw new Error(missing.join(', '));
+      const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13997464,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+      await engine.startGame({
+        onProgress(loaded, total) {
+          if (total > 0) {
+            const pct = Math.min(100, Math.max(1, Math.floor((100 * loaded) / total)));
+            barFill.style.width = pct + '%';
+            barTrack.setAttribute('aria-valuenow', String(pct));
+            percent.textContent = pct + '%';
+            message.textContent = stageText(pct);
+          }
+        }
+      });
+      barFill.style.width = '100%';
+      barTrack.setAttribute('aria-valuenow', '100');
+      percent.textContent = '100%';
+      message.textContent = '欢迎步入苍穹零层！';
+      loading.classList.add('fade-out');
+      setTimeout(() => loading.remove(), 440);
+      document.getElementById('canvas').focus();
+    })().catch(failed);
+  </script>
+</body>
+</html>
+
