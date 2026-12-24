@@ -383,7 +383,7 @@
       </div>
 
       <button id="retry-btn" hidden onclick="location.reload()">重新校准连接</button>
-      <p class="tips">WASD 漫游 · 鼠标环视 · E / 左键 校准机关 · Q / 右键 谐振脉冲</p>
+      <p class="tips">支持桌面键鼠与手机触屏 · WASD / 左屏摇杆移动 · 鼠标 / 右屏滑屏环视</p>
       <noscript><p class="tips">请在浏览器中启用 JavaScript 以进入苍穹零层。</p></noscript>
     </div>
   </div>
@@ -423,7 +423,7 @@
       }
       const missing = Engine.getMissingFeatures({ threads: false });
       if (missing.length) throw new Error(missing.join(', '));
-      const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13997464,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+      const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14013804,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
       await engine.startGame({
         onProgress(loaded, total) {
           if (total > 0) {
