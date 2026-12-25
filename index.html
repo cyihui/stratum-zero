@@ -26,7 +26,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #ebf3fc;
+      background: #141f2e;
       color: var(--ink);
       font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Segoe UI", system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
@@ -48,8 +48,8 @@
       justify-content: center;
       padding: 20px;
       background:
-        radial-gradient(circle at 50% 22%, rgba(255, 246, 214, 0.85) 0%, rgba(255, 226, 154, 0.22) 34%, transparent 62%),
-        linear-gradient(180deg, #4b99e4 0%, #8bc4f4 36%, #dcecf9 74%, #f4f8fc 100%);
+        radial-gradient(circle at 50% 24%, rgba(255, 206, 115, 0.28) 0%, transparent 56%),
+        linear-gradient(180deg, #0d2648 0%, #1d4e89 38%, #3c6ea3 74%, #253346 100%);
       transition: opacity 0.42s ease;
     }
     #loading.fade-out {
@@ -93,18 +93,17 @@
     .cover-card {
       position: relative;
       width: min(92vw, 540px);
-      background: rgba(248, 251, 255, 0.86);
+      background: rgba(16, 24, 37, 0.90);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(141, 156, 173, 0.45);
-      border-top: 2px solid rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(116, 146, 178, 0.36);
+      border-top: 2px solid rgba(255, 184, 77, 0.72);
       border-radius: 10px;
       padding: clamp(18px, 3vh, 28px) clamp(20px, 4vw, 32px);
       text-align: center;
       box-shadow:
-        0 24px 64px rgba(24, 52, 86, 0.16),
-        0 2px 10px rgba(24, 52, 86, 0.06),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        0 26px 68px rgba(4, 10, 20, 0.55),
+        0 2px 10px rgba(4, 10, 20, 0.25);
     }
     .scene-frame {
       position: relative;
@@ -154,9 +153,9 @@
       gap: 8px;
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(232, 243, 255, 0.85);
-      border: 1px solid rgba(77, 155, 230, 0.32);
-      color: var(--cyan-deep);
+      background: rgba(34, 54, 80, 0.85);
+      border: 1px solid rgba(56, 232, 255, 0.35);
+      color: #5ee6ff;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.16em;
@@ -174,14 +173,14 @@
       margin: 0;
       font-size: clamp(24px, 4.4vw, 34px);
       line-height: 1.22;
-      color: var(--ink);
+      color: #f4f8fd;
       letter-spacing: 0.14em;
       font-weight: 700;
     }
     .subtitle {
       margin: 6px 0 18px;
       font-size: 12px;
-      color: var(--ink-soft);
+      color: #9cb0c6;
       letter-spacing: 0.18em;
       font-weight: 600;
     }
@@ -189,8 +188,8 @@
       position: relative;
       width: 100%;
       height: 10px;
-      background: rgba(206, 219, 234, 0.72);
-      border: 1px solid rgba(141, 156, 173, 0.55);
+      background: rgba(36, 52, 74, 0.88);
+      border: 1px solid rgba(110, 138, 168, 0.45);
       border-radius: 999px;
       overflow: hidden;
       padding: 1px;
@@ -211,25 +210,25 @@
       margin-top: 10px;
       font-size: 13px;
       font-weight: 500;
-      color: var(--titanium-dark);
+      color: #c7d6e6;
     }
     #percent {
       font-variant-numeric: tabular-nums;
-      background: rgba(19, 33, 49, 0.08);
-      border: 1px solid rgba(59, 72, 89, 0.22);
+      background: rgba(255, 184, 77, 0.16);
+      border: 1px solid rgba(255, 184, 77, 0.48);
       border-radius: 999px;
       padding: 1px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--ink);
+      color: #ffd07b;
     }
     .tips {
       margin: 16px 0 0;
       padding-top: 12px;
-      border-top: 1px solid rgba(141, 156, 173, 0.28);
+      border-top: 1px solid rgba(116, 146, 178, 0.24);
       font-size: 12px;
       line-height: 1.6;
-      color: #556679;
+      color: #8fa4bc;
       letter-spacing: 0.04em;
     }
     #retry-btn {
@@ -369,10 +368,10 @@
 
       <div class="kicker">
         <span class="kicker-dot" aria-hidden="true"></span>
-        AETHER-0 · HELIOS CANOPY · v2.1
+        AETHER-0 · 4 STRATA · 12 CHAMBERS · v3.0
       </div>
       <h1>第零层 · 云海日晷</h1>
-      <p class="subtitle">STRATUM ZERO · 第一人称未来巨构探索与空间解谜</p>
+      <p class="subtitle">STRATUM ZERO · 四大星层 12 关立体光学解谜</p>
 
       <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
         <div class="bar-fill" id="bar-fill"></div>
@@ -423,7 +422,7 @@
       }
       const missing = Engine.getMissingFeatures({ threads: false });
       if (missing.length) throw new Error(missing.join(', '));
-      const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14013804,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
+      const engine = new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14090604,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4});
       await engine.startGame({
         onProgress(loaded, total) {
           if (total > 0) {
